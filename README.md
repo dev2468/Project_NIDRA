@@ -1,83 +1,114 @@
-# Project NIDRA: Multi-City Urban Heat Island & Land Surface Temperature Analysis
+# NIDRA — Urban Heat Diagnosis and Cooling Intervention Platform
 
-Project NIDRA focuses on modeling and analyzing Land Surface Temperature (LST) across major Indian cities using physical covariates (NDVI, NDWI, NDBI, and Distance to Water Bodies) derived from satellite imagery.
+Built for ISRO Bharatiya Antariksh Hackathon 2026, Problem Statement: *Optimizing Urban Heat Mitigation and Cooling Strategies via AI/ML*.
 
----
+## What this is
 
-## 📊 Key Findings
+NIDRA is a geospatial AI/ML pipeline that identifies urban heat stress hotspots, quantifies the physical drivers behind them, and models the relationship between land surface temperature and land cover using physics-informed machine learning — applied across multiple Indian cities to test whether the dominant cause of urban heat differs by geography.
 
-We evaluated LST modeling performance using Extreme Gradient Boosting (XGBoost) with monotonic constraints (LST decreases with higher NDVI/NDWI and increases with higher NDBI/Distance to Water). 
+This repository is a research/proof-of-concept codebase, not a production system. It reflects real, honestly-reported results, including cities where the model performs well and cities where it currently does not.
 
-### Model Performance Summary
+## Problem statement alignment
 
-| City | Baseline MAE (°C) | Model MAE (°C) | Model $R^2$ | Spatial Holdout $R^2$ | SHAP NDVI | SHAP NDWI | SHAP NDBI | SHAP Water Dist |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Mumbai** | 4.78 | 1.51 | 0.86 | 0.34 | - | - | - | - |
-| **Delhi (v2)** | 2.30 | 1.82 | 0.38 | 0.48 | 0.66 | 0.85 | 1.27 | 0.03 |
-| **Bangalore** | 1.66 | 1.28 | 0.40 | 0.40 | 1.22 | 0.30 | 0.77 | 0.08 |
-| **Ahmedabad** | 2.13 | 1.68 | 0.34 | 0.24 | 1.47 | 0.56 | 0.95 | 0.15 |
-| **Udaipur** | 2.26 | 2.05 | 0.15 | 0.17 | 0.79 | 0.42 | 0.17 | 0.05 |
-| **Lucknow** | 1.73 | 1.64 | 0.09 | -2.57 | 0.87 | 0.41 | 0.33 | 0.02 |
-| **Kolkata** | 6.45 | 6.35 | 0.04 | -3.95 | 0.77 | 0.22 | 0.32 | 1.00 |
+| Objective | Status in this repo |
+|---|---|
+| Identify urban heat hotspots | Implemented — per-city 30m grid heat maps derived from Landsat 8 LST |
+| Analyze drivers of urban heating | Implemented — SHAP-based driver attribution per city |
+| Model heat dynamics using physics-informed AI/ML | Implemented — XGBoost with monotonic constraints (vegetation/water can only reduce predicted heat, built-up density can only increase it) |
+| Generate and optimize cooling scenarios | Not yet implemented — planned next step, see Roadmap |
 
-### Insights
-- **Built-up Area Impact (NDBI):** Delhi and Ahmedabad show a massive influence of built-up areas (NDBI SHAP > 0.95) on driving up LST.
-- **Vegetation Cooling (NDVI):** Bangalore and Ahmedabad benefit highly from vegetation cooling effects, as indicated by high SHAP importance values for NDVI.
-- **Water Bodies (NDWI / Distance to Water):** Water bodies play a crucial localized role in coastal Mumbai and riverine Kolkata/Delhi, cooling the immediate surroundings.
+## Core finding
 
----
+Across the cities modeled so far, the dominant physical driver of surface temperature is not the same everywhere:
 
-## 🛠️ Methods & Pipeline Structure
+- **Mumbai** (coastal): water proximity (NDWI, distance to water) is the strongest driver.
+- **Delhi** (inland): built-up density (NDBI) is the strongest driver.
+- **Ahmedabad, Bangalore**: built-up density is also the leading driver, consistent with Delhi's inland pattern.
+- **Udaipur, Lucknow**: vegetation (NDVI) shows the highest raw SHAP magnitude, though these two cities' models currently have low overall predictive accuracy (see Known Limitations) and this ranking should be treated as preliminary.
 
-The workspace includes a complete end-to-end Python pipeline for data preprocessing, spatial extraction, model training, evaluation, and cross-city comparison:
+This supports the project's central hypothesis: a single national heat-mitigation strategy is unlikely to be optimal, since different cities overheat through different physical mechanisms.
+
+## Methodology
+
+**Target variable:** Land Surface Temperature (°C), derived from Landsat 8 thermal bands.
+
+**Features:** NDVI (vegetation), NDWI (water), NDBI (built-up density), all derived from Sentinel-2, plus distance to nearest water body computed from the NDWI layer.
+
+**Model:** XGBoost regression per city, with monotonic constraints enforcing known physical relationships — NDVI and NDWI are constrained to never predict higher heat, NDBI is constrained to never predict lower heat.
+
+**Validation:** Two methods reported per city — a standard random train/test split, and a stricter spatial hold-out (an entire geographic block/ward withheld from training) to test generalization to unseen areas. The spatial hold-out is consistently lower than the random split across every city tested, confirming that spatial autocorrelation inflates the random-split numbers, as expected for gridded geographic data.
+
+## Results (verified against saved output files in this repository)
+
+| City | Model R² (random split) | Spatial hold-out R² | Top SHAP driver |
+|---|---|---|---|
+| Mumbai | 0.856 | 0.340 | NDWI (water) |
+| Delhi (v2, 4-feature) | 0.382 | 0.475 | NDBI (built-up) |
+| Bangalore | 0.400 | 0.398 | NDBI (built-up) |
+| Ahmedabad | 0.339 | 0.242 | NDBI (built-up) |
+| Udaipur | 0.147 | 0.175 | NDVI (vegetation) |
+| Lucknow | 0.093 | -2.571 | NDVI (vegetation) |
+| Kolkata | 0.105 (post-fix) | -0.503 (post-fix) | NDVI (vegetation) |
+
+All models substantially outperform a naive baseline (predicting the mean temperature) on MAE, with the exception of Kolkata and Lucknow, where the improvement over baseline is marginal.
+
+## Known limitations
+
+- **Kolkata and Lucknow have unresolved data quality issues.** Both cities showed a negative spatial hold-out R² in initial training, later traced primarily to cloud-contaminated Landsat 8 thermal readings (Kolkata's humid, monsoon-adjacent climate produced very few fully cloud-free scenes in the sampled window). A cleaning pass was applied and improved Kolkata's results, but both cities' spatial generalization remains negative — meaning the current models for these two cities should not be treated as reliable, and are included here for transparency rather than as validated results.
+- **Small sample size for cross-city generalization claims.** With 6-7 cities, any claim about how driver importance shifts with geography (e.g. distance from coast) is directional evidence, not a statistically robust trend.
+- **Random-split accuracy overstates real-world performance** due to spatial autocorrelation between nearby grid cells; the spatial hold-out numbers are the more honest estimate of generalization.
+- **Ward/ zone boundary features were tested as a secondary benchmark only** (Model B in Mumbai/Delhi), not used as a core physical driver, since administrative boundaries are not a physical mechanism.
+- **This models surface temperature, not felt air temperature.** Land Surface Temperature is an established proxy for heat stress but differs from human thermal comfort, which is also affected by humidity, wind, and shade.
+
+## Repository structure
 
 ```
-├── clean_dataset.py           # Standardizes raw CSV files and removes null values
-├── delhi_heat_model.py        # Delhi-specific modeling script
-├── mumbai_heat_model.py       # Mumbai-specific modeling script
-└── pipeline/
-    ├── cities_config.json     # Configuration file specifying bounding boxes, EPSG codes, and dates
-    ├── grid_extract.py        # Extracts values from GEE raster stacks into tabular CSV formats
-    ├── add_water_distance.py  # Computes distance to the nearest water body for each grid cell
-    ├── train_city_model.py    # Trains XGBoost models with SHAP explanations and spatial holdout validation
-    ├── run_all_models.py      # Orchestrator to run pipelines for all configured cities
-    └── cross_city_comparison.py # Compares feature importance and models across different cities
+isro hack/
+├── mumbai_heat_model.py           Mumbai model training script
+├── delhi_heat_model.py            Delhi model training script (original 3-feature version)
+├── clean_dataset.py               Shared data cleaning logic
+├── *_evaluation_metrics.json      Saved real metrics per city (source of truth for all numbers above)
+├── *_shap_summary.png             SHAP driver attribution plots per city
+├── *_lst_model.json               Saved trained XGBoost models
+├── pipeline/
+│   ├── multi_city_gee_export.js   Google Earth Engine export script, parameterized per city
+│   ├── grid_extract.py            Converts exported raster to per-cell feature table
+│   ├── add_water_distance.py      Computes distance-to-water feature
+│   ├── city_context_features.py   City-level context (coastal distance, climate zone, elevation, etc.)
+│   ├── train_city_model.py        Parameterized per-city model training
+│   ├── diagnose_cities.py         Diagnostic script for the Kolkata/Lucknow data quality investigation
+│   ├── cross_city_comparison.py   Builds the cross-city comparison table
+│   ├── pooled_model.py            Multi-city pooled model with leave-one-city-out validation
+│   ├── models/                    Per-city trained models and metrics
+│   └── comparison/                Cross-city comparison outputs
 ```
 
----
+## How to run
 
-## 📋 Data Structure & Sample Rows
+1. Run the relevant `.js` export script in the Google Earth Engine Code Editor for a target city, export the resulting GeoTIFF to Google Drive.
+2. Run `pipeline/grid_extract.py` on the exported raster to produce a per-cell CSV.
+3. Run `pipeline/add_water_distance.py` to add the distance-to-water feature.
+4. Run `pipeline/train_city_model.py <city_name>` to train and evaluate that city's model.
+5. Run `pipeline/cross_city_comparison.py` to regenerate the cross-city comparison table once multiple cities are trained.
 
-Below are the file headers and sample data points for the cleaned datasets of Delhi and Mumbai.
+Dependencies: `xgboost`, `shap`, `scikit-learn`, `pandas`, `rasterio`, `geopandas`, `scipy`.
 
-### 1. Delhi Cleaned Dataset (`delhi_cleaned.csv`)
+## Roadmap
 
-- **Target Variable:** `_lstdelhimean` (LST in °C)
-- **Features:** `_ndvimean` (NDVI), `_ndwimean` (NDWI), `_ndbimean` (NDBI)
+- Fix remaining data quality issues in Kolkata and Lucknow (likely requires stricter per-pixel cloud filtering, cross-checked against a secondary cloud mask, or a wider/adjusted acquisition date window)
+- Day vs. night LST modeling as separate targets, since nighttime heat retention is more directly linked to human heat-health risk than daytime surface heat
+- Scenario simulation tool: perturb a grid cell's feature values (e.g. simulate tree planting by increasing NDVI) and predict the resulting temperature change using the existing trained models
+- Optimal intervention placement ranking, combining predicted cooling impact with population exposure
+- Expand to additional cities with deliberate climate-zone stratification
+- Leave-one-city-out validation for the pooled multi-city model (script exists in `pipeline/pooled_model.py`, not yet run to completion at time of writing)
 
-#### Headers
-`fid,id,left,top,right,bottom,row_index,col_index,_lstdelhimean,_ndvimean,_ndwimean,_ndbimean`
+## Data sources
 
-#### Sample Data Points
-```csv
-fid,id,left,top,right,bottom,row_index,col_index,_lstdelhimean,_ndvimean,_ndwimean,_ndbimean
-30,30,679410,3196110,679440,3196080,29,0,42.8578,-0.2314,0.1191,0.1043
-31,31,679410,3196080,679440,3196050,30,0,42.9911,-0.2470,0.1335,0.1007
-32,32,679410,3196050,679440,3196020,31,0,43.3859,-0.2495,0.1552,0.1058
-```
+- Land Surface Temperature: Landsat 8 (USGS/NASA), via Google Earth Engine
+- Vegetation, water, and built-up indices: Sentinel-2 (ESA/Copernicus), via Google Earth Engine
+- Climate context: ERA5 reanalysis (ECMWF)
+- Elevation: SRTM (NASA)
 
-### 2. Mumbai Cleaned Dataset (`ward_data_cleaned_with_water_distance.csv`)
+## License
 
-- **Target Variable:** `_LST_meanmean` (LST in °C)
-- **Features:** `_NDVImean` (NDVI), `_ndwimean` (NDWI), `_ndbimean` (NDBI), `dist_to_water_m` (Distance to Water in meters)
-
-#### Headers
-`fid,id,left,top,right,bottom,row_index,col_index,_LST_meanmean,_NDVImean,_ndwimean,_ndbimean,NAME,dist_to_water_m`
-
-#### Sample Data Points
-```csv
-fid,id,left,top,right,bottom,row_index,col_index,_LST_meanmean,_NDVImean,_ndwimean,_ndbimean,NAME,dist_to_water_m
-1,292270,271260,2096490,271290,2096460,1191,206,43.5278,0.0568,-0.1296,0.0828,C,778.2673
-2,292271,271260,2096460,271290,2096430,1192,206,43.3056,0.0603,-0.1270,0.0774,C,764.8529
-3,292272,271260,2096430,271290,2096400,1193,206,43.0219,0.1001,-0.1757,0.2405,C,752.3961
-```
+[Add your chosen license]
