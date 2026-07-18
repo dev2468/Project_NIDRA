@@ -1,0 +1,38 @@
+{
+  "city": "Ahmedabad",
+  "n_rows_clean": 788485,
+  "baseline": {
+    "mae": 2.1289,
+    "rmse": 2.6724,
+    "r2": -0.0
+  },
+  "model_A_physical_only": {
+    "mae": 1.676,
+    "rmse": 2.1726,
+    "r2": 0.3391
+  },
+  "spatial_holdout": {
+    "zone": "block_0_0",
+    "n_rows": 159769,
+    "mae": 1.4925,
+    "rmse": 1.8942,
+    "r2": 0.2425
+  },
+  "shap_importance": {
+    "NDVI": 1.473871,
+    "NDWI": 0.562705,
+    "NDBI": 0.950693,
+    "dist_to_water_m": 0.146097
+  },
+  "notes": {
+    "features": [
+      "NDVI",
+      "NDWI",
+      "NDBI",
+      "dist_to_water_m"
+    ],
+    "monotonic_constraints": "(-1, -1, 1, 1)",
+    "random_split": "test_size=0.2, random_state=42. Likely overstates performance due to spatial autocorrelation.",
+    "spatial_split": "Largest synthesized block held out as test set. More realistic generalization estimate."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "city": "Udaipur",
+  "n_rows_clean": 539511,
+  "baseline": {
+    "mae": 2.2612,
+    "rmse": 3.0526,
+    "r2": -0.0
+  },
+  "model_A_physical_only": {
+    "mae": 2.052,
+    "rmse": 2.8189,
+    "r2": 0.1472
+  },
+  "spatial_holdout": {
+    "zone": "block_0_0",
+    "n_rows": 160000,
+    "mae": 1.248,
+    "rmse": 1.5498,
+    "r2": 0.1748
+  },
+  "shap_importance": {
+    "NDVI": 0.790611,
+    "NDWI": 0.422681,
+    "NDBI": 0.170261,
+    "dist_to_water_m": 0.054273
+  },
+  "notes": {
+    "features": [
+      "NDVI",
+      "NDWI",
+      "NDBI",
+      "dist_to_water_m"
+    ],
+    "monotonic_constraints": "(-1, -1, 1, 1)",
+    "random_split": "test_size=0.2, random_state=42. Likely overstates performance due to spatial autocorrelation.",
+    "spatial_split": "Largest synthesized block held out as test set. More realistic generalization estimate."
+  }
+}

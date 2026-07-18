@@ -1,0 +1,29 @@
+{
+  "baseline": {
+    "mae": 2.5607708996097753,
+    "rmse": 3.326339507103666,
+    "r2": -8.775895199431005e-07
+  },
+  "model_A_physical_only": {
+    "mae": 1.9462510531649604,
+    "rmse": 2.4982368510326594,
+    "r2": 0.435928115029106
+  },
+  "model_B_with_ward": {
+    "mae": 1.2878391675040215,
+    "rmse": 1.6909551328004941,
+    "r2": 0.7415768583673423
+  },
+  "spatial_holdout": {
+    "ward": "zone_1_1",
+    "mae": 1.4907508321285223,
+    "rmse": 1.900964027256775,
+    "r2": 0.3237879383841247
+  },
+  "notes": {
+    "random_split": "test_size=0.2, random_state=42. Likely overstates performance due to spatial autocorrelation.",
+    "spatial_split": "Entire synthesized zone \"zone_1_1\" held out as test set. More realistic generalization estimate.",
+    "monotonic_constraints": "NDVI\u2192-1, NDWI\u2192-1, NDBI\u2192+1",
+    "primary_model": "Model A (physical features only) \u2014 used for SHAP attribution and scenario simulation."
+  }
+}

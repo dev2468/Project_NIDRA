@@ -1,0 +1,21 @@
+# Large datasets
+*.gpkg
+*.parquet
+*.tif
+
+# Exclude large CSV datasets, but allow configuration or summary CSVs
+delhi.csv
+delhi_cleaned.csv
+training_data_cleaned.csv
+training_dataser_cleaned.csv
+ward_data_cleaned.csv
+ward_data_cleaned_with_water_distance.csv
+pipeline/grids/
+pipeline/compat/
+
+# Python cache
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+*.qgz.tmp

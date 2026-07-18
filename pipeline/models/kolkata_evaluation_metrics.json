@@ -1,0 +1,38 @@
+{
+  "city": "Kolkata",
+  "n_rows_clean": 769497,
+  "baseline": {
+    "mae": 2.6273,
+    "rmse": 3.1375,
+    "r2": -0.0
+  },
+  "model_A_physical_only": {
+    "mae": 2.4547,
+    "rmse": 2.9691,
+    "r2": 0.1045
+  },
+  "spatial_holdout": {
+    "zone": "block_1_0",
+    "n_rows": 147364,
+    "mae": 3.2787,
+    "rmse": 3.7789,
+    "r2": -0.5026
+  },
+  "shap_importance": {
+    "NDVI": 0.700036,
+    "NDWI": 0.095462,
+    "NDBI": 0.449369,
+    "dist_to_water_m": 0.154962
+  },
+  "notes": {
+    "features": [
+      "NDVI",
+      "NDWI",
+      "NDBI",
+      "dist_to_water_m"
+    ],
+    "monotonic_constraints": "(-1, -1, 1, 1)",
+    "random_split": "test_size=0.2, random_state=42. Likely overstates performance due to spatial autocorrelation.",
+    "spatial_split": "Largest synthesized block held out as test set. More realistic generalization estimate."
+  }
+}

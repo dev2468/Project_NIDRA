@@ -1,0 +1,116 @@
+{
+  "cities": [
+    {
+      "name": "Mumbai",
+      "bbox": [72.77, 18.89, 72.99, 19.27],
+      "epsg": "EPSG:32643",
+      "hot_season_start": "2025-03-15",
+      "hot_season_end": "2025-05-31",
+      "status": "done",
+      "notes": "Finalized. Original files in workspace root. Do NOT re-export or retrain."
+    },
+    {
+      "name": "Delhi",
+      "bbox": [76.84, 28.40, 77.35, 28.88],
+      "epsg": "EPSG:32643",
+      "hot_season_start": "2025-04-01",
+      "hot_season_end": "2025-06-15",
+      "status": "done",
+      "notes": "Finalized. v2 retrained with 4 features for cross-city comparison."
+    },
+    {
+      "name": "Kolkata",
+      "bbox": [88.20, 22.40, 88.55, 22.70],
+      "epsg": "EPSG:32645",
+      "hot_season_start": "2025-03-15",
+      "hot_season_end": "2025-05-31",
+      "status": "new",
+      "notes": "Deltaic, Hooghly river. UTM zone 45N — different from Mumbai/Delhi."
+    },
+    {
+      "name": "Udaipur",
+      "bbox": [73.60, 24.50, 73.85, 24.70],
+      "epsg": "EPSG:32643",
+      "hot_season_start": "2025-04-01",
+      "hot_season_end": "2025-06-15",
+      "status": "new",
+      "notes": "Arid/semi-arid with artificial lakes (Lake Pichola etc.)."
+    },
+    {
+      "name": "Ahmedabad",
+      "bbox": [72.45, 22.90, 72.70, 23.15],
+      "epsg": "EPSG:32643",
+      "hot_season_start": "2025-04-01",
+      "hot_season_end": "2025-05-31",
+      "status": "new",
+      "notes": "Semi-arid, industrial, inland."
+    },
+    {
+      "name": "Bangalore",
+      "bbox": [77.45, 12.85, 77.75, 13.10],
+      "epsg": "EPSG:32643",
+      "hot_season_start": "2025-03-01",
+      "hot_season_end": "2025-05-15",
+      "status": "new",
+      "notes": "Elevated plateau ~900m, milder/earlier hot season."
+    },
+    {
+      "name": "Lucknow",
+      "bbox": [80.85, 26.75, 81.05, 26.95],
+      "epsg": "EPSG:32644",
+      "hot_season_start": "2025-04-15",
+      "hot_season_end": "2025-06-15",
+      "status": "new",
+      "notes": "Gangetic plain, inland. UTM zone 44N — different from Mumbai/Delhi."
+    }
+  ],
+  "external_datasets": {
+    "coastline_shapefile": {
+      "path": "data/ne_50m_coastline/ne_50m_coastline.shp",
+      "source": "Natural Earth 50m Physical Vectors — Coastline",
+      "url": "https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-coastline/",
+      "notes": "Download the shapefile zip, extract into pipeline/data/ne_50m_coastline/"
+    },
+    "koppen_geiger_raster": {
+      "path": "data/Beck_KG_V1/Beck_KG_V1_present_0p0083.tif",
+      "source": "Beck et al. (2018) — Present-day Köppen-Geiger climate classification at 1-km resolution",
+      "citation": "Beck, H.E., et al. (2018). Present and future Köppen-Geiger climate classification maps at 1-km resolution. Scientific Data, 5, 180214.",
+      "notes": "Download the GeoTIFF from the paper's data repository. Place in pipeline/data/Beck_KG_V1/"
+    },
+    "aridity_index_raster": {
+      "path": "data/Global_AI_v3/ai_v3_yr.tif",
+      "source": "CGIAR-CSI Global Aridity Index v3",
+      "url": "https://figshare.com/articles/dataset/Global_Aridity_Index_and_Potential_Evapotranspiration_ET0_Climate_Database_v2/7504448",
+      "notes": "Download the global aridity index GeoTIFF. Place in pipeline/data/Global_AI_v3/"
+    }
+  },
+  "band_order": {
+    "description": "Band order in exported {city}_feature_stack_2025.tif files",
+    "bands": ["LST", "NDVI", "NDWI", "NDBI"],
+    "indices": {"LST": 0, "NDVI": 1, "NDWI": 2, "NDBI": 3}
+  },
+  "standardized_columns": {
+    "target": "LST",
+    "features": ["NDVI", "NDWI", "NDBI", "dist_to_water_m"],
+    "spatial": ["row_index", "col_index", "left", "top", "right", "bottom"],
+    "metadata": ["city_name"]
+  },
+  "legacy_column_mapping": {
+    "Mumbai": {
+      "target": "_LST_meanmean",
+      "NDVI": "_NDVImean",
+      "NDWI": "_ndwimean",
+      "NDBI": "_ndbimean",
+      "dist_to_water_m": "dist_to_water_m",
+      "source_csv": "ward_data_cleaned_with_water_distance.csv"
+    },
+    "Delhi": {
+      "target": "_lstdelhimean",
+      "NDVI": "_ndvimean",
+      "NDWI": "_ndwimean",
+      "NDBI": "_ndbimean",
+      "dist_to_water_m": null,
+      "source_csv": "delhi_cleaned.csv"
+    }
+  }
+}

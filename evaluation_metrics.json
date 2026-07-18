@@ -1,0 +1,29 @@
+{
+  "baseline": {
+    "mae": 4.783925434611423,
+    "rmse": 5.443789556422824,
+    "r2": -5.618289134368126e-06
+  },
+  "model_A_physical_only": {
+    "mae": 1.5133781663642742,
+    "rmse": 2.0669400418164874,
+    "r2": 0.855836425754591
+  },
+  "model_B_with_ward": {
+    "mae": 1.3503364629177625,
+    "rmse": 1.8542158472001706,
+    "r2": 0.8839833393719787
+  },
+  "spatial_holdout": {
+    "ward": "R/C",
+    "mae": 2.018020691654939,
+    "rmse": 2.438399182857294,
+    "r2": 0.33997464268266253
+  },
+  "notes": {
+    "random_split": "test_size=0.2, random_state=42. Likely overstates performance due to spatial autocorrelation.",
+    "spatial_split": "Entire ward \"R/C\" held out as test set. More realistic generalization estimate.",
+    "monotonic_constraints": "NDVI\u2192-1, NDWI\u2192-1, NDBI\u2192+1, dist_to_water\u2192+1",
+    "primary_model": "Model A (physical features only) \u2014 used for SHAP attribution and scenario simulation."
+  }
+}

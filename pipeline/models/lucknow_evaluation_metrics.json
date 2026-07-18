@@ -1,0 +1,38 @@
+{
+  "city": "Lucknow",
+  "n_rows_clean": 471232,
+  "baseline": {
+    "mae": 1.7365,
+    "rmse": 2.1953,
+    "r2": -0.0
+  },
+  "model_A_physical_only": {
+    "mae": 1.6463,
+    "rmse": 2.087,
+    "r2": 0.0962
+  },
+  "spatial_holdout": {
+    "zone": "block_0_0",
+    "n_rows": 159455,
+    "mae": 2.1866,
+    "rmse": 2.4482,
+    "r2": -2.5784
+  },
+  "shap_importance": {
+    "NDVI": 0.864053,
+    "NDWI": 0.405339,
+    "NDBI": 0.32951,
+    "dist_to_water_m": 0.014639
+  },
+  "notes": {
+    "features": [
+      "NDVI",
+      "NDWI",
+      "NDBI",
+      "dist_to_water_m"
+    ],
+    "monotonic_constraints": "(-1, -1, 1, 1)",
+    "random_split": "test_size=0.2, random_state=42. Likely overstates performance due to spatial autocorrelation.",
+    "spatial_split": "Largest synthesized block held out as test set. More realistic generalization estimate."
+  }
+}

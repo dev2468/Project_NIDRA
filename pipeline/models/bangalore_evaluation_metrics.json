@@ -1,0 +1,38 @@
+{
+  "city": "Bangalore",
+  "n_rows_clean": 993142,
+  "baseline": {
+    "mae": 1.6619,
+    "rmse": 2.1024,
+    "r2": -0.0
+  },
+  "model_A_physical_only": {
+    "mae": 1.2801,
+    "rmse": 1.6289,
+    "r2": 0.3997
+  },
+  "spatial_holdout": {
+    "zone": "block_0_0",
+    "n_rows": 155506,
+    "mae": 1.327,
+    "rmse": 1.6804,
+    "r2": 0.3978
+  },
+  "shap_importance": {
+    "NDVI": 1.218904,
+    "NDWI": 0.298393,
+    "NDBI": 0.771873,
+    "dist_to_water_m": 0.08405
+  },
+  "notes": {
+    "features": [
+      "NDVI",
+      "NDWI",
+      "NDBI",
+      "dist_to_water_m"
+    ],
+    "monotonic_constraints": "(-1, -1, 1, 1)",
+    "random_split": "test_size=0.2, random_state=42. Likely overstates performance due to spatial autocorrelation.",
+    "spatial_split": "Largest synthesized block held out as test set. More realistic generalization estimate."
+  }
+}
